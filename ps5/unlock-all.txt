@@ -1,0 +1,5 @@
+While this file is here (named exactly unlock-all.txt, next to eboot.bin), everything is open from the start:
+every car and colour, every course set, every Coast 2 Coast category, mission and stage, and every music track.
+
+Your save keeps only what you really bought. To unlock things by playing instead, delete or rename this file and
+start the game again.

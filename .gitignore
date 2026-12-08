@@ -1,0 +1,22 @@
+# build output and the packaged title (holds your game files)
+dist/
+work/
+data/
+*.log
+*.o
+__pycache__/
+*.pyc
+
+# your own copy of the game never goes in the repository
+/pc/
+*.exe
+*.EXE
+
+# upstream's tile images: the build makes the title's images from art/ instead
+ps5/sce_sys/*.png
+ps5/sce_sys/*.dds
+
+.DS_Store
+.claude/
+.vscode/
+.idea/
