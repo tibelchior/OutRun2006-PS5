@@ -1,4 +1,5 @@
 #include "enhancements/tweaks.hpp"
+#include "enhancements/drive_feel.hpp"
 #include "enhancements/arcade_models.hpp"
 #include <atomic>
 #include "system/dev_hooks.hpp"   // DevSwitches: debug_course
@@ -331,6 +332,7 @@ void tweaks_reset(const std::vector<std::string>& keys){
         else if(key==ReflectionSizeKey){set_tweak_reflection_size(DefaultReflectionSize);out.push_back({key,std::to_string(DefaultReflectionSize)});}
         else if(key==AnisotropyKey){g_anisotropy=DefaultAnisotropy;out.push_back({key,std::to_string(DefaultAnisotropy)});}
         else if(key==TransparencyKey){g_transparency=transparency_aa_default();out.push_back({key,transparency_aa_key(g_transparency)});}
+        else if(std::string ours;drive_feel::drive_feel().reset_key(key,ours))out.push_back({key,ours});
         else if(key=="button_icons"){set_button_icons_option(-1);out.push_back({key,"auto"});}
         else if(key=="hd_pack"){texture_packs_select("load");out.push_back({key,"load"});}
         else for(const auto& k:CustomKeys)if(key==k.key){
@@ -345,6 +347,7 @@ namespace { std::string g_options_path; }
 const std::string& tweaks_options_path(){return g_options_path;}
 void tweaks_load(const std::string& options_path){
     g_options_path=options_path;
+    drive_feel::drive_feel().load(options_path);
     g_unlock_file=std::ifstream(options_path.substr(0,options_path.find_last_of('/')+1)+"unlock-all.txt").good();
     g_steering_sensitivity=-1;
     int saved_sun_style=int(g_arcade_sun_style);
@@ -579,7 +582,7 @@ std::vector<KeyLine> key_lines(){
     const auto d=defaults();
     auto b=[&](Tweak t,const char* help){const auto& e=d[std::size_t(t)];return KeyLine{e.key,help,"1",e.on};};
     const auto aa=transparency_aa_default();
-    return {
+    std::vector<KeyLine> lines{
         b(Tweak::SkipLogos,"A press skips the boot logo on screen (0: the logos always play)."),
         b(Tweak::ScreenEdgeCullFix,"Objects at the edges of wide screens are no longer culled early (0: 4:3 culling)."),
         b(Tweak::ProtectLoginData,"The stored online login is encrypted with a per-device key (0: plain text, as the PC)."),
@@ -667,6 +670,9 @@ std::vector<KeyLine> key_lines(){
         {"online_server","Online server (off: the original servers, now closed).",OnlineServerDefault,true},
         {"hd_pack","HD texture pack: load (textures/load), a folder name of packs/ (each pack's own tree inside), or off (the PC textures).","load",true},
     };
+    for(const auto& k:drive_feel::Keys)lines.push_back({k.key,k.help,std::to_string(k.value),true});
+    for(const auto& k:drive_feel::ColourKeys)lines.push_back({k.key,k.help,k.value,true});
+    return lines;
 }
 constexpr const char* TweaksHeader="# ---- Port enhancements (tweaks). 0 or off = the original PC game. A line starting with # is off: remove the # to turn it on.";
 // The key a line sets, commented or not ("# key=..." gives key too); empty for other lines.

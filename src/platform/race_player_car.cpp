@@ -1,3 +1,6 @@
+#include "enhancements/drive_feel.hpp"
+#include <algorithm>
+#include <cstdlib>
 #include "enhancements/frame_rate.hpp"
 #include "system/port_fault.hpp"
 #include "platform/race_manager_runtime.hpp"
@@ -548,6 +551,12 @@ bool race_player_car_control_4a8330(NativeRuntimeContext& c,driving::PcMatrixSta
     }
     try{driving::game_pl_car_ctrl_4a8330(f.e,f.parent,f.parent_state,{&f,game_service});}
     catch(const std::exception& ex){OR2_PORT_FAULT();f.fail(0x4a8330u,ex.what());}
+    {   // port: wheel lock for the adaptive triggers (enhancements/drive_feel.hpp)
+        Bytes car(s.car_799d18.data(),s.car_799d18.size());
+        const auto wheels=driving::embedded_wheels(Bytes(s.body_82e7f0.data(),s.body_82e7f0.size()));
+        float slip=0.f;for(std::size_t i=0;i<4;++i)slip=std::max(slip,wheels[i].f32(0xe0));
+        enhancements::drive_feel::drive_feel().car_wheels(slip,car.i32(0x38)>0&&car.f32(0x1c4)>0.1f);
+    }
     w.stage_base_841fa4=f.parent_state.stage_denominator_base;
     if(!f.failed&&(f.e.u32(4)&0x800000u)){
         // 4A86B2..4A8703: six wheel words from the snapshot taken after 43CC20.
