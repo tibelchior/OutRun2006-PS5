@@ -21,6 +21,19 @@ extern "C" {
 int sceKernelGetOpenPsId(void* psid) __attribute__((weak));
 }
 #include "enhancements/dualsense_ps5.hpp"
+#include "enhancements/drive_feel.hpp"
+#ifdef OR2_PS5_PAYLOAD
+extern "C" {
+int scePadSetTriggerEffect(int handle,const void* param);
+int scePadResetLightBar(int handle);
+}
+namespace {
+// scePadSetTriggerEffect's parameter: 120 bytes, L2 command then R2.
+struct TriggerCommand { std::uint32_t mode;std::uint8_t padding[4];std::uint8_t data[48]; };
+struct TriggerParam { std::uint8_t mask;std::uint8_t padding[7];TriggerCommand command[2]; };
+static_assert(sizeof(TriggerParam)==120);
+}
+#endif
 #endif
 namespace {
 bool initialized=false,running=true;
@@ -170,6 +183,22 @@ bool application_initialize(std::string& error){
     }
 #endif
 #endif
+#ifdef OR2_PS5_PAYLOAD
+    outrun::enhancements::drive_feel::drive_feel().set_output([](const outrun::enhancements::drive_feel::State& st){
+        if(pad_handle<0)return;
+        TriggerParam p{};p.mask=3;
+        const outrun::enhancements::drive_feel::Effect* e[2]{&st.l2,&st.r2};
+        for(int i=0;i<2;++i){p.command[i].mode=e[i]->mode;p.command[i].data[0]=e[i]->p0;p.command[i].data[1]=e[i]->p1;p.command[i].data[2]=e[i]->p2;}
+        const int trc=scePadSetTriggerEffect(pad_handle,&p);
+        int lrc=0;
+        static bool lit=false;
+        if(st.light_on){
+            PS5_PadColor c{};c.r=st.light.r;c.g=st.light.g;c.b=st.light.b;lrc=scePadSetLightBar(pad_handle,&c);lit=true;}
+        else if(lit){scePadResetLightBar(pad_handle);lit=false;}
+        static bool logged=false;
+        if(!logged){logged=true;std::printf("Drive feel: trigger effect %08x, light bar %08x\n",unsigned(trc),unsigned(lrc));}
+    });
+#endif
     std::fprintf(stdout,"[ps5-startup] Vibration callback\n");
     outrun::enhancements::set_vibration_output([](float low,float high){   // enhancements/vibration.hpp
 #ifdef OR2_PS5_PAYLOAD
@@ -184,6 +213,8 @@ bool application_initialize(std::string& error){
 void application_shutdown(){
     outrun::enhancements::vibration_stop();outrun::enhancements::set_vibration_output({});
 #ifdef OR2_PS5_PAYLOAD
+    outrun::enhancements::drive_feel::drive_feel().set_output({});
+    if(pad_handle>=0){TriggerParam off{};off.mask=3;scePadSetTriggerEffect(pad_handle,&off);scePadResetLightBar(pad_handle);}
     haptics.stop();
     if(pad_owned&&pad_handle>=0)scePadClose(pad_handle);pad_handle=-1;pad_owned=false;
 #else

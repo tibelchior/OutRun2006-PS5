@@ -1,3 +1,4 @@
+#include "enhancements/drive_feel.hpp"
 #include "platform/gameplay_diagnostics.hpp"
 #include "enhancements/enhancements_menu.hpp"
 #include "platform/structural_cpu_trials.hpp"
@@ -148,6 +149,7 @@ const char* enhancements_row_label(Row r){
     case Row::ArcadeHud:return "HUD";
     case Row::Fixes:return "FIXES";case Row::Back:return "BACK";case Row::Reset:return "RESET";
     case Row::Vibration:return "VIBRATION";case Row::VibrationLevel:return "VIBRATION LEVEL";
+    case Row::Triggers:return "TRIGGERS";case Row::LightBar:return "LIGHT BAR";
     case Row::ButtonIcons:return "BUTTON ICONS";
     case Row::CustomDeadZone:return "DEAD ZONE";case Row::DirectSteering:return "DIRECT STEERING";
     case Row::HudToggle:return "HUD TOGGLE";case Row::Horn:return "HORN";case Row::SmoothViews:return "SMOOTH VIEWS";case Row::CdSwitcher:return "CD SWITCHER";case Row::MenuWrap:return "MAIN MENU WRAP";
@@ -285,6 +287,8 @@ std::vector<std::string> enhancements_row_keys(Row r){
     case Row::DrawDistance:return {"draw_distance","disable_stage_culling","disable_vehicle_lods","lod_bias","small_object_range"};
     case Row::Vibration:return {"vibration","vibration_strength"};
     case Row::VibrationLevel:return {"vibration_strength"};
+    case Row::Triggers:return {"adaptive_triggers","adaptive_triggers_strength"};
+    case Row::LightBar:return {"light_bar"};
     case Row::CustomView:return {"custom_view","custom_view_height","custom_view_distance","custom_view_pitch","custom_view_fov"};
     case Row::CustomDeadZone:return {"steering_dead_zone"};
     case Row::ButtonIcons:return {"button_icons"};
@@ -365,6 +369,12 @@ std::vector<std::string> enhancements_choices(Row r,int& index){
     if(r==Row::NoTimer){index=!tweak_on(Tweak::NoCountdown)?0:countdown_hidden()?2:1;return {"Off","Frozen","Hidden"};}
     if(const auto* t=tweak_row(r)){index=tweak_on(t->tweak)?1:0;return {"Off","On"};}
     switch(r){
+    case Row::Triggers:{
+        const auto& d=drive_feel::drive_feel();
+        if(enhancements_row_unavailable(r)){index=0;return {"Off"};}
+        index=d.get("adaptive_triggers")?(d.get("adaptive_triggers_strength")+5)/10:0;
+        return {"Off","10%","20%","30%","40%","50%","60%","70%","80%","90%","100%"};}
+    case Row::LightBar:index=drive_feel::drive_feel().get("light_bar")?1:0;return {"Off","On"};
     case Row::Vibration:return vibration_choices(index);
     case Row::VibrationLevel:index=int(tweak_vibration_strength()/10u);
         return {"0%","10%","20%","30%","40%","50%","60%","70%","80%","90%","100%"};
@@ -426,6 +436,8 @@ std::vector<std::string> enhancements_choices(Row r,int& index){
     }
 }
 bool enhancements_row_unavailable(Row r){
+    // The triggers need VIBRATION.
+    if(r==Row::Triggers)return !tweak_on(Tweak::Vibration);
     if(r==Row::Textures)return !arcade_textures_available();
     if(r==Row::Models)return !arcade_models_available();
     if(r==Row::ArcadeHud)return !arcade_hud_available();
@@ -517,6 +529,10 @@ bool enhancements_step(Row r,bool next){
         return true;
     }
     switch(r){
+    case Row::Triggers:{auto& d=drive_feel::drive_feel();
+        d.set("adaptive_triggers",to!=0);if(to)d.set("adaptive_triggers_strength",to*10);
+        save("adaptive_triggers",to?"1":"0");if(to)save("adaptive_triggers_strength",std::to_string(to*10));break;}
+    case Row::LightBar:drive_feel::drive_feel().set("light_bar",to!=0);save("light_bar",to?"1":"0");break;
     case Row::TrafficShadows:
         if(to)set_tweak_traffic_shadow_distance(to==1?60u:to==2?90u:120u);
         set_tweak(Tweak::TrafficShadows,to!=0);

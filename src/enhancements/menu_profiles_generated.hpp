@@ -519,6 +519,8 @@ inline constexpr MenuEntry ps5_controls_rows[]{
  {"dead-zone","DEAD ZONE","",0},
  {"direct-steering","DIRECT STEERING","",0},
  {"vibration","VIBRATION","",0},
+ {"triggers","TRIGGERS","",0},
+ {"light-bar","LIGHT BAR","",0},
  {"horn","HORN","",0},
 };
 inline constexpr MenuDefinition ps5_controls{"controls","Controls","settings","RESET","options","",{{117.0f,116.0f,406.0f,248.0f,0.0f,50.5f,24.5f,50.5f,351.0f,15.0f,16.0f,14.0f,10.5f,0.0f,1.0f,1.0f,4147018.0f,202.5f,0.0f,151.0f,1.0f,1.0f,0.0f,4147018.0f,1.0f,-12.0f,3.0f,14.0f,38.0f,0.0f,0.0f,1.0f,1.0f,188.5f,7.5f,1.0f,1.0f,1.0f,1.0f,8.0f,0.0f,0.0f,-38.0f,1.0f,1.0f,27.0f,-27.0f,-30.0f,28.0f,0.0f,-10.0f,2.0f,9.0f,0.0f}},false,ps5_controls_rows,std::size(ps5_controls_rows)};

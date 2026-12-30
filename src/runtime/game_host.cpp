@@ -32,6 +32,8 @@
 #include "enhancements/boot_logos.hpp"
 #include "enhancements/hud_toggle.hpp"
 #include "enhancements/vibration.hpp"   // vibration_tick
+#include "enhancements/drive_feel.hpp"  // adaptive triggers, light bar
+#include "platform/race_manager_runtime.hpp"
 #include "enhancements/tweaks.hpp"
 #include "enhancements/camera_views.hpp"
 #include "enhancements/cd_switcher.hpp"
@@ -1457,6 +1459,9 @@ void input_sample(void* user,pf::NativeInputState& out){
     out.raw_buttons_down=down;
     if(s.runtime)enhancements::boot_logos_frame(*s.runtime,down);   // skip_logos: a new press skips the boot logo on screen
     if(s.runtime)enhancements::vibration_tick(s.runtime->mode_state.current==16u);   // vibration: off outside the driving race (pause, race end)
+    if(s.runtime){const auto& m=s.runtime->race.manager.state;
+        enhancements::drive_feel::drive_feel().tick(s.runtime->mode_state.current,m.time_7d394c,(m.flags_7d39f0&4u)!=0u,
+            enhancements::tweak_on(enhancements::Tweak::Vibration));}
     if(s.runtime)enhancements::hud_toggle_frame(s.runtime->mode_state.current==16u,hud_key,(pad.held&PadLeft)!=0u,s.runtime->mode_state.current==18u);   // hud_toggle: F10 / the pad's D-pad left
     if(static const bool trace=std::getenv("OR2_HUD_TRACE")!=nullptr;trace&&s.runtime&&(s.input_samples%60u)==0u)   // Port diagnostic: the HUD toggle
         std::fprintf(stderr,"[hud] frame %u mode %u left %d alpha %.2f\n",s.input_samples,s.runtime->mode_state.current,int((pad.held&PadLeft)!=0u),enhancements::hud_alpha());

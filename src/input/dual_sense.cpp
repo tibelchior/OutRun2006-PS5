@@ -1,5 +1,6 @@
 #include "dual_sense.hpp"
 #include <algorithm>
+#include "enhancements/drive_feel.hpp"
 
 namespace outrun::ps5 {
 namespace {
@@ -32,7 +33,7 @@ platform::NativeInputState DualSenseInput::update(const PadSample& p,std::uint32
     // Square, while racing: the drift tap. The game starts a drift when the brake goes on while the
     // throttle is not fully open, so lift the throttle and brake for a moment, then give it back.
     if(mode!=16u)drift_=0;
-    else if(down&Square)drift_=DriftTapSamples;
+    else if(down&Square){drift_=DriftTapSamples;enhancements::drive_feel::drive_feel().square_drift();}
     const bool drift_tap=drift_>0;
     if(drift_tap){--drift_;out.accelerator=0;out.brake=255;}
     out.shift_up=(down&R1)!=0;out.shift_down=(down&L1)!=0;

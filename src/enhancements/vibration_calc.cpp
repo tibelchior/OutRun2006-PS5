@@ -4,6 +4,7 @@
 #include "enhancements/vibration_calc.hpp"
 #include "enhancements/tweaks.hpp"
 #include "enhancements/vibration.hpp"
+#include "enhancements/drive_feel.hpp"
 #include <cmath>
 #include <cstring>
 
@@ -180,5 +181,16 @@ void vibration_game_frame(const VibrationGame& g){
     if(!tweak_on(Tweak::Vibration))return;
     const auto m=vibration_calc(game_state(),g);
     vibration_set(m.left,m.right,m.cue);
+    {   // port: the same frame's cue for the adaptive triggers
+        using drive_feel::Event;
+        Event e=Event::None;
+        switch(m.cue){
+        case VibrationCue::Impact:e=Event::Crash;break;
+        case VibrationCue::Gear:e=Event::Gear;break;
+        case VibrationCue::Drift:e=Event::Drift;break;
+        default:break;
+        }
+        drive_feel::drive_feel().car_event(e);
+    }
 }
 }

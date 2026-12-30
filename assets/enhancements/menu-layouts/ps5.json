@@ -425,6 +425,18 @@
           "kind": 0
         },
         {
+          "id": "triggers",
+          "label": "TRIGGERS",
+          "opens": "",
+          "kind": 0
+        },
+        {
+          "id": "light-bar",
+          "label": "LIGHT BAR",
+          "opens": "",
+          "kind": 0
+        },
+        {
           "id": "horn",
           "label": "HORN",
           "opens": "",
